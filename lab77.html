@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Lab 07 - APIs</title>
+
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    img { max-width: 100%; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+  </style>
+</head>
+
+<body>
+
+  <h1>Lab 07 – APIs</h1>
+
+  <!-- ************************************* -->
+  <!-- PART 1 – TIMEOUT, CURRENT TIME, ARROW -->
+  <!-- ************************************* -->
+
+  <div class="card">
+    <h2>Part 1 – Timeout + Current Time + Arrow Functions</h2>
+
+    <button onclick="showAlert()">Start Timeout</button>
+    <p id="time"></p>
+
+    <script>
+      // Arrow function for timeout alert
+      const showAlert = () => {
+        setTimeout(() => {
+          alert("Hello! This alert appeared after 2 seconds.");
+        }, 2000);
+      };
+
+      // Arrow function to show current time
+      const updateTime = () => {
+        document.getElementById("time").innerText =
+          "Current Time: " + new Date().toLocaleTimeString();
+      };
+
+      // Update time every second
+      setInterval(updateTime, 1000);
+    </script>
+  </div>
+
+  <!-- **************** -->
+  <!-- PART 2 – APOD   -->
+  <!-- **************** -->
+
+  <div class="card">
+    <h2>NASA APOD (Astronomy Picture of the Day)</h2>
+
+    <button onclick="loadAPOD()">Load APOD</button>
+
+    <h3 id="apod-title"></h3>
+    <img id="apod-img" />
+    <p id="apod-desc"></p>
+
+    <script>
+      // Public demo APOD endpoint
+      const APOD_URL = "https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY";
+
+      function loadAPOD() {
+        fetch(APOD_URL)
+          .then(response => response.json())
+          .then(data => {
+            document.getElementById("apod-title").innerText = data.title;
+            document.getElementById("apod-img").src = data.url;
+            document.getElementById("apod-desc").innerText = data.explanation;
+          });
+      }
+    </script>
+  </div>
+
+  <!-- ******************************* -->
+  <!-- PART 3 – WEATHER API + WIND     -->
+  <!-- ******************************* -->
+
+  <div class="card">
+    <h2>Weather Forecast</h2>
+
+    <button onclick="loadWeather()">Load Forecast</button>
+
+    <p id="temp"></p>
+    <p id="wind"></p>
+
+    <table id="weather-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Temperature</th>
+          <th>Wind Speed</th>
+          <th>Wind Direction</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      // Public demo weather API (no key needed)
+      const WEATHER_URL =
+        "https://api.open-meteo.com/v1/forecast?latitude=44.9778&longitude=-93.2650&hourly=temperature_2m,winddirection_10m,windspeed_10m";
+
+      function loadWeather() {
+        fetch(WEATHER_URL)
+          .then(r => r.json())
+          .then(data => {
+            // Show current temp
+            document.getElementById("temp").innerText =
+              "Current Temp: " + data.hourly.temperature_2m[0] + "°C";
+
+            // Show current wind
+            document.getElementById("wind").innerText =
+              "Wind: " +
+              data.hourly.windspeed_10m[0] +
+              " m/s, direction " +
+              data.hourly.winddirection_10m[0] +
+              "°";
+
+            // Fill table
+            const tbody = document.querySelector("#weather-table tbody");
+            tbody.innerHTML = "";
+
+            for (let i = 0; i < 5; i++) {
+              const row = `
+                <tr>
+                  <td>${data.hourly.time[i]}</td>
+                  <td>${data.hourly.temperature_2m[i]}°C</td>
+                  <td>${data.hourly.windspeed_10m[i]} m/s</td>
+                  <td>${data.hourly.winddirection_10m[i]}°</td>
+                </tr>`;
+              tbody.innerHTML += row;
+            }
+          });
+      }
+    </script>
+  </div>
+
+  <!-- ******************************* -->
+  <!-- PART 4 – BLOOD SUPPLY API       -->
+  <!-- ******************************* -->
+
+  <div class="card">
+    <h2>Blood Supply Checker</h2>
+
+    <input id="bloodType" placeholder="Enter blood type (A+, O-, etc.)" />
+    <button onclick="checkSupply()">Check</button>
+
+    <p id="supply"></p>
+    <p id="blood-error" style="color:red;"></p>
+
+    <script>
+      // Fake demo API endpoint for blood supply (simulated)
+      const BLOOD_URL = "https://mocki.io/v1/6e9c9193-d043-4fff-8c83-89bbf5480a0e";
+
+      function checkSupply() {
+        const type = document.getElementById("bloodType").value;
+        document.getElementById("blood-error").innerText = "";
+        document.getElementById("supply").innerText = "";
+
+        fetch(BLOOD_URL)
+          .then(r => r.json())
+          .then(data => {
+            // Example response:
+            // { "A+": 20, "O-": 5, ... }
+
+            if (data[type]) {
+              document.getElementById("supply").innerText =
+                "Units available: " + data[type];
+            } else {
+              document.getElementById("supply").innerText =
+                "Blood type not found.";
+            }
+          })
+          .catch(() => {
+            document.getElementById("blood-error").innerText =
+              "Error: Unable to load blood supply data.";
+          });
+      }
+    </script>
+  </div>
+
+</body>
+</html>
